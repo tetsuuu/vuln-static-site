@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Verify that expected dummy-vuln signal files exist in each site's public/ tree.
+# Prints PASS/FAIL per file and exits non-zero if any expected file is missing.
+set -u
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+FAIL=0
+
+check_file() {
+    local path="$1"
+    if [[ -f "$ROOT/$path" ]]; then
+        printf "  PASS  %s\n" "$path"
+    else
+        printf "  FAIL  %s (missing)\n" "$path"
+        FAIL=1
+    fi
+}
+
+echo "[main] sanity check"
+check_file "sites/main/public/index.html"
+check_file "sites/main/public/robots.txt"
+check_file "sites/main/public/security.txt"
+
+if [[ $FAIL -ne 0 ]]; then
+    echo "verify-files.sh: FAILED"
+    exit 1
+fi
+echo "verify-files.sh: OK"
