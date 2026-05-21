@@ -1,0 +1,17 @@
+<!doctype html>
+<html><head><title>Apache Status</title></head><body>
+<h1>Apache Server Status for asm-lab.invalid</h1>
+<dl>
+<dt>Server Version: Apache/2.4.49 (Unix) OpenSSL/1.0.2k-fips PHP/7.2.0</dt>
+<dt>Server MPM: prefork</dt>
+<dt>Server Built: Sep 15 2021</dt>
+<dt>Current Time: Friday, 21-May-2026 09:00:00 UTC</dt>
+<dt>Restart Time: Friday, 21-May-2026 00:00:00 UTC</dt>
+</dl>
+<pre>
+_W_K_____.....................
+Scoreboard Key:
+"_" Waiting "S" Starting "R" Reading "W" Sending "K" Keepalive
+</pre>
+<p style="color:#888">DUMMY FOR ASM LAB - NOT A REAL mod_status PAGE</p>
+</body></html>
