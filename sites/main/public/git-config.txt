@@ -1,0 +1,13 @@
+; DUMMY FOR ASM LAB - NO REAL REPOSITORY
+; Served at HTTP path /.git/config via _redirects (see Chunk 4).
+[core]
+	repositoryformatversion = 0
+	filemode = true
+	bare = false
+	logallrefupdates = true
+[remote "origin"]
+	url = https://git.asm-lab.invalid/corp/portal.git
+	fetch = +refs/heads/*:refs/remotes/origin/*
+[branch "main"]
+	remote = origin
+	merge = refs/heads/main
