@@ -1,0 +1,18 @@
+{
+  "_comment": "DUMMY FOR ASM LAB - NO REAL CREDENTIALS",
+  "service": "corporate-portal",
+  "version": "1.4.2",
+  "database": {
+    "host": "db.asm-lab.invalid",
+    "user": "dummy_user",
+    "password": "dummy_password_do_not_use"
+  },
+  "api_keys": {
+    "internal": "DUMMY_INTERNAL_KEY_0000000000",
+    "stripe": "sk_test_DUMMY_NOT_A_REAL_KEY"
+  },
+  "feature_flags": {
+    "new_dashboard": true,
+    "legacy_login": true
+  }
+}
