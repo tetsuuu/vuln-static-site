@@ -24,9 +24,13 @@ check_headers_file() {
             in_block=1
             continue
         fi
-        # header line must be indented and contain a colon
+        # header line must be SPACE-indented (NOT tab) and contain a colon.
+        # Cloudflare Pages parses tab-indented headers as broken — fail explicitly.
         if [[ "$in_block" -eq 1 ]]; then
-            if [[ ! "$line" =~ ^[[:space:]]+[A-Za-z0-9_-]+:.* ]]; then
+            if [[ "$line" == *$'\t'* ]]; then
+                printf "  FAIL  %s:%d  tab in header line (Cloudflare requires spaces): %s\n" "$file" "$lineno" "$line"
+                issues=$((issues + 1))
+            elif [[ ! "$line" =~ ^\ +[A-Za-z0-9_-]+:.* ]]; then
                 printf "  FAIL  %s:%d  not a valid header line: %s\n" "$file" "$lineno" "$line"
                 issues=$((issues + 1))
             fi
