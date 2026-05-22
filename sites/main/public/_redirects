@@ -1,0 +1,11 @@
+# DUMMY FOR ASM LAB
+# Redirect dummy login submissions to a static "disabled" page.
+/disabled        /disabled/   308
+# Alias old paths to bait detection
+/wp-admin        /wp-admin/   301
+/admin           /admin/      301
+# Serve repo-leak signal files at canonical .git paths (git refuses to track .git/*
+# in the repo itself, so the actual files live at /git-config.txt and /git-head.txt;
+# Cloudflare rewrites HTTP requests for /.git/* to those static files with status 200).
+/.git/config     /git-config.txt   200
+/.git/HEAD       /git-head.txt     200

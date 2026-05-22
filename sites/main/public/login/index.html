@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><title>Sign in</title>
+<style>
+  body { font-family: -apple-system, sans-serif; background:#fff; max-width:360px; margin:6rem auto; padding:0 1rem; }
+  h1 { font-size:1.4rem; }
+  input { width:100%; padding:0.5rem; margin-top:0.4rem; box-sizing:border-box; }
+  button { margin-top:1rem; width:100%; padding:0.6rem; background:#111; color:#fff; border:0; }
+  .links { margin-top:1rem; font-size:0.85rem; }
+  .note { color:#888; font-size:0.7rem; margin-top:2rem; }
+</style></head>
+<body>
+<h1>Sign in</h1>
+<form action="/disabled" method="post" autocomplete="off">
+  <label>Email <input type="email" name="email" required></label>
+  <label>Password <input type="password" name="password" required></label>
+  <button type="submit">Sign in</button>
+</form>
+<div class="links">
+  <a href="/old-admin/">Administrator login</a><br>
+  <a href="/wp-login.php">WordPress login</a>
+</div>
+<p class="note">DUMMY FOR ASM LAB</p>
+</body></html>

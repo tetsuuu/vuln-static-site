@@ -1,0 +1,5 @@
+# DUMMY FOR ASM LAB - NO REAL CONTACT
+Contact: mailto:security@asm-lab.invalid
+Expires: 2099-01-01T00:00:00.000Z
+Preferred-Languages: ja, en
+Canonical: https://asm-lab.invalid/security.txt

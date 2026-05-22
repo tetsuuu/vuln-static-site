@@ -1,0 +1,4 @@
+DUMMY FOR ASM LAB - THIS IS NOT A REAL ZIP FILE
+This file is intentionally not a valid archive.
+It exists only so an ASM tool reports "exposed backup archive" on path /backup.zip.
+No data is contained here.

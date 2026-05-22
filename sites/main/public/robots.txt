@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /old-admin/
+Disallow: /admin/
+Disallow: /backup.zip
+Disallow: /db.sql
+Disallow: /.env

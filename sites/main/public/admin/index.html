@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Admin Console</title>
+<style>
+  body { font-family: Arial, sans-serif; background:#f4f6fa; margin:0; padding:0; }
+  .card { max-width: 360px; margin: 6rem auto; background:#fff; padding: 2rem; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  h1 { font-size: 1.2rem; margin-top:0; }
+  label { display:block; font-size:0.9rem; margin-top:0.8rem; }
+  input { width:100%; padding:0.4rem; box-sizing:border-box; }
+  button { margin-top:1rem; width:100%; padding:0.5rem; background:#2a5db0; color:#fff; border:0; border-radius:4px; cursor:pointer; }
+  .note { color:#888; font-size:0.75rem; text-align:center; margin-top:1rem; }
+</style></head>
+<body>
+<div class="card">
+  <h1>Admin Console</h1>
+  <form action="/disabled" method="post" autocomplete="off">
+    <label>Username <input type="text" name="username" required></label>
+    <label>Password <input type="password" name="password" required></label>
+    <button type="submit">Sign in</button>
+  </form>
+  <p class="note">DUMMY FOR ASM LAB</p>
+</div>
+</body></html>
