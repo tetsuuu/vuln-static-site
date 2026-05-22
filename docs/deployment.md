@@ -1,0 +1,81 @@
+# Cloudflare Pages デプロイ手順
+
+このリポジトリは 1 リポジトリ複数 Pages 構成です。
+`sites/{main,staging,old,admin,api}/public` をそれぞれ別の Pages プロジェクトに紐づけます。
+
+## 1. 事前準備
+
+- Cloudflare アカウントと、検証用ドメイン (本物の所有ドメインを推奨。サブドメインを切って使う) があること
+- このリポジトリを GitHub などに push して Pages から参照できるようにしておくこと
+- `wrangler` CLI を使う場合は `npm i -g wrangler` してログイン (`wrangler login`)
+
+## 2. Pages プロジェクト作成 (5 つ)
+
+ダッシュボードまたは `wrangler` で 5 つのプロジェクトを作ります。
+推奨命名 (置き換えてください):
+
+| Pages プロジェクト名 | Build output directory          | Functions directory     | 紐づけるドメイン例           |
+| -------------------- | ------------------------------- | ----------------------- | ---------------------------- |
+| `asm-lab-main`       | `sites/main/public`             | `sites/main/functions`  | `asm-lab.example.com`        |
+| `asm-lab-staging`    | `sites/staging/public`          | (なし)                  | `staging.asm-lab.example.com`|
+| `asm-lab-old`        | `sites/old/public`              | (なし)                  | `old.asm-lab.example.com`    |
+| `asm-lab-admin`      | `sites/admin/public`            | (なし)                  | `admin.asm-lab.example.com`  |
+| `asm-lab-api`        | `sites/api/public`              | `sites/api/functions`   | `api.asm-lab.example.com`    |
+
+ダッシュボードの場合: Pages → Create a project → Connect to Git → リポジトリを選択 →
+**Framework preset: None**、**Build command: (空)**、**Build output directory: 上記表の値** を設定。
+
+`wrangler` の場合:
+
+```bash
+wrangler pages project create asm-lab-main --production-branch main
+wrangler pages deploy sites/main/public --project-name asm-lab-main
+# 残り 4 プロジェクトも同様
+```
+
+## 3. カスタムドメインの紐づけ
+
+各プロジェクトの "Custom domains" タブから上の表のドメインを追加。
+Cloudflare 上で DNS を管理していれば自動で CNAME が引かれます。
+
+## 4. Pages 側で消える/上書きされる可能性のあるヘッダー
+
+`_headers` の Server / X-Powered-By はそのまま反映されることが多いですが、Cloudflare
+側のセキュリティ機能により以下は **上書き or 付与** される可能性があります。
+
+- `Server: cloudflare` (上書き)
+- `CF-RAY`, `CF-Cache-Status` (付与)
+- `Content-Security-Policy` を明示的に外していてもブラウザ側で挙動が変わる場合あり
+
+ASM が `X-Powered-By` / `X-Generator` を見る場合は期待通り検出されますが、
+`Server` のみを見るタイプは Apache 2.4.49 バナーを拾えない可能性があります。
+
+## 5. `.git/config` 露出シグナルの仕組み
+
+git はパスに `.git/` を含むファイルをトラッキングしません (ハードコードされた安全機構)。
+そのため、リポジトリ内では `sites/main/public/git-config.txt` / `git-head.txt` として保存し、
+`_redirects` で HTTP パスを `/.git/config` / `/.git/HEAD` に書き換えています (status 200)。
+
+デプロイ後の確認:
+
+```bash
+curl -i https://asm-lab.example.com/.git/config
+# 200 OK + git config 形式のテキストが返ればシグナル成立
+```
+
+もし 404 になる場合は Pages の `_redirects` が反映されていない可能性があります。
+Pages ダッシュボードの Deployments → 最新ビルドのログで `_redirects` が認識されているか確認してください。
+
+## 6. デプロイ前チェック
+
+```bash
+bash scripts/verify.sh
+```
+
+すべて OK になることを確認してからデプロイしてください。
+
+`verify.sh` は 3 つのチェックを順に実行します:
+
+- `verify-files.sh` — 各サイトに必要なダミーファイルが揃っているか (33 ファイル)
+- `verify-headers.sh` — `_headers` の構文が壊れていないか (4 サイト)
+- `verify-content.sh` — 実在ドメイン / 実在 AWS キー形式 / DUMMY マーカー欠落の混入チェック
