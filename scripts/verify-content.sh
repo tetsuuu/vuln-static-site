@@ -9,21 +9,20 @@ set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 FAIL=0
 
-# 1. Hostnames that are NOT in the allowlist below are flagged. Matches any 2+-letter TLD
-#    so newly-introduced .ai/.us/.gov leaks don't slip through a hardcoded list.
+# 1. Hostnames that look like real-world domains (not in our allowlist) are flagged.
+#    Strategy: match any dotted name with a 2+-letter "TLD-shaped" suffix, then
+#    structurally exclude (a) file extensions, (b) JS/CSS dot expressions, (c) the
+#    in-content allowlist (*.invalid, example.*, w3.org, jquery.org).
+#    The full-hostname regex [a-zA-Z0-9.-]+\.[a-zA-Z]{2,} captures multi-label
+#    hostnames like "api.asm-lab.invalid" as one token so the \.invalid$ filter
+#    works on the whole name, not just a prefix.
 echo "[content] hostname allowlist scan"
 SUSPICIOUS_HOSTS=$(
-    grep -rIhoE '[a-zA-Z0-9-]+\.[a-zA-Z]{2,}\b' "$ROOT/sites" 2>/dev/null \
+    grep -rIhoE '[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b' "$ROOT/sites" 2>/dev/null \
     | sort -u \
-    | grep -vE '^(example\.(com|org|net)|w3\.org|jquery\.org|asm-lab\.invalid)$' \
     | grep -vE '\.invalid$' \
-    `# Prefix of *.asm-lab.invalid hosts (regex stops at the '-' boundary):` \
-    | grep -vE '^(api|db|git)\.asm$' \
-    `# Prefix of *.invalid hosts truncated at non-word chars (hooks.slack.invalid, corp/portal.git):` \
-    | grep -vE '^(hooks\.slack|portal\.git)$' \
-    `# Local filenames/paths referenced in docs and HTML, not external hostnames:` \
-    | grep -vE '^(backup\.zip|config\.json|db\.sql|deployment\.md|git-config\.txt|git-head\.txt|php\.ini|phpinfo\.php|readme\.txt|security\.txt|swagger\.json|wp-login\.php)$' \
-    `# JS method / CSS selector fragments, not hostnames:` \
+    | grep -vE '\.(sql|json|zip|txt|js|ts|css|html|htm|md|yaml|yml|xml|sh|php|py|rb|go|git|conf|ini|env|log|gif|png|jpg|jpeg|svg|ico|woff|woff2|ttf|map)$' \
+    | grep -vE '^(example\.(com|org|net)|w3\.org|jquery\.org)$' \
     | grep -vE '^(JSON\.stringify|body\.login)$' \
     || true
 )
