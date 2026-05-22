@@ -23,6 +23,11 @@
   Content-Type: text/html; charset=UTF-8
   X-Powered-By: PHP/7.2.0
 
+# 拡張子のないファイルも Pages デフォルトでは application/octet-stream で返るため明示。
+/server-status
+  Content-Type: text/html; charset=UTF-8
+  Server: Apache/2.4.49 (Unix) OpenSSL/1.0.2k-fips PHP/7.2.0
+
 /wp-admin/*
   X-Powered-By: PHP/7.2.0
   X-Generator: WordPress 5.7
