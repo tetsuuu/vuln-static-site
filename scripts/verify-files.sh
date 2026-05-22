@@ -40,6 +40,25 @@ check_file "sites/main/public/wp-content/plugins/vulnerable-demo-plugin/readme.t
 check_file "sites/main/public/files/index.html"
 check_file "sites/main/functions/api/cors-demo.ts"
 
+echo "[staging] sanity check"
+check_file "sites/staging/public/index.html"
+check_file "sites/staging/public/_headers"
+check_file "sites/staging/public/robots.txt"
+
+echo "[old] sanity check"
+check_file "sites/old/public/index.html"
+check_file "sites/old/public/_headers"
+
+echo "[admin] sanity check"
+check_file "sites/admin/public/index.html"
+check_file "sites/admin/public/login/index.html"
+check_file "sites/admin/public/_headers"
+
+echo "[api] sanity check"
+check_file "sites/api/public/index.html"
+check_file "sites/api/public/swagger.json"
+check_file "sites/api/functions/api/cors-demo.ts"
+
 if [[ $FAIL -ne 0 ]]; then
     echo "verify-files.sh: FAILED"
     exit 1
