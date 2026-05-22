@@ -7,7 +7,7 @@ ASM (Attack Surface Management) 製品の検出品質確認と外部公開資産
 - Cloudflare Pages プロジェクト × 5 (`main` / `staging` / `old` / `admin` / `api`) で 1 リポジトリ複数 Pages 構成
 
 詳細は `plan.md` (元仕様) と `docs/superpowers/plans/2026-05-21-vuln-static-site.md` (実装計画) を参照。
-デプロイ手順は実装後に `docs/deployment.md` に記載されます。
+デプロイ手順は `docs/deployment.md` を参照。
 
 ## ⚠️ 取り扱い注意
 

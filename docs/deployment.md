@@ -5,9 +5,11 @@
 
 ## 1. 事前準備
 
+> 💡 **ホスト名の表記について**: 本ドキュメントとサイト URL の例では `asm-lab.example.com` をプレースホルダとして使います (実運用では自分の所有ドメインに置き換える)。一方、リポジトリ内のダミーファイル (`.env` / `db.sql` / `swagger.json` など) では参照ホスト名として `asm-lab.invalid` (RFC 2606 予約 TLD) を使っています。前者は「あなたが Pages にデプロイする URL」、後者は「ダミーコンテンツ内の絶対に到達しない参照」を表す慣習です。`verify-content.sh` は `*.invalid` を許可リストに登録しています。
+
 - Cloudflare アカウントと、検証用ドメイン (本物の所有ドメインを推奨。サブドメインを切って使う) があること
 - このリポジトリを GitHub などに push して Pages から参照できるようにしておくこと
-- `wrangler` CLI を使う場合は `npm i -g wrangler` してログイン (`wrangler login`)
+- `wrangler` CLI を使う場合は `npm i -g wrangler` してログイン (`wrangler login`)。本ドキュメントの `wrangler` コマンドは v3 系で検証。v4 以降は `pages` サブコマンドの仕様変更がある可能性があるため、現行版のドキュメント (https://developers.cloudflare.com/pages/) も併せて確認してください。
 
 ## 2. Pages プロジェクト作成 (5 つ)
 
@@ -79,3 +81,33 @@ bash scripts/verify.sh
 - `verify-files.sh` — 各サイトに必要なダミーファイルが揃っているか (33 ファイル)
 - `verify-headers.sh` — `_headers` の構文が壊れていないか (4 サイト)
 - `verify-content.sh` — 実在ドメイン / 実在 AWS キー形式 / DUMMY マーカー欠落の混入チェック
+
+## 7. デプロイ実行
+
+`verify.sh: ALL OK` を確認したら、5 つのプロジェクトそれぞれにデプロイします。
+
+**ダッシュボード経由 (Git 連携あり):** リポジトリに push すれば自動でビルドが走ります。プロジェクト個別の "Re-deploy" ボタンでも実行可。
+
+**`wrangler` 経由 (ローカルからの直接アップロード):**
+
+```bash
+wrangler pages deploy sites/main/public    --project-name asm-lab-main
+wrangler pages deploy sites/staging/public --project-name asm-lab-staging
+wrangler pages deploy sites/old/public     --project-name asm-lab-old
+wrangler pages deploy sites/admin/public   --project-name asm-lab-admin
+wrangler pages deploy sites/api/public     --project-name asm-lab-api
+```
+
+Pages Functions (`sites/main/functions/`, `sites/api/functions/`) は対応する `public/` のデプロイ時に Pages 側が自動で取り込みます (リポジトリ構成が `<project>/public` + `<project>/functions` だと検出される)。
+
+**動作確認のオススメ:**
+
+```bash
+curl -i https://asm-lab.example.com/.git/config       # 200 + INI 形式
+curl -i https://asm-lab.example.com/.env              # 200 + DUMMY env
+curl -i https://asm-lab.example.com/api/cors-demo \
+     -H "Origin: https://evil.invalid"                # 200 + ACAO:* + ACAC:true
+curl -i https://staging.asm-lab.example.com/          # 200 + X-Debug-Mode: true
+```
+
+> ⚠️ ダッシュボードと `wrangler` を同時に使う必要はありません。Git 連携で運用する場合は `wrangler pages deploy` を実行する必要は通常ありません。
