@@ -9,13 +9,23 @@ set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 FAIL=0
 
-# 1. Hostnames that are NOT *.invalid, example.com, example.org, localhost, asm-lab.* are suspicious.
+# 1. Hostnames that are NOT in the allowlist below are flagged. Matches any 2+-letter TLD
+#    so newly-introduced .ai/.us/.gov leaks don't slip through a hardcoded list.
 echo "[content] hostname allowlist scan"
 SUSPICIOUS_HOSTS=$(
-    grep -rIhoE '[a-zA-Z0-9-]+\.(com|net|org|io|co|jp|cloud|app|dev|sh)\b' "$ROOT/sites" 2>/dev/null \
+    grep -rIhoE '[a-zA-Z0-9-]+\.[a-zA-Z]{2,}\b' "$ROOT/sites" 2>/dev/null \
     | sort -u \
     | grep -vE '^(example\.(com|org|net)|w3\.org|jquery\.org|asm-lab\.invalid)$' \
-    | grep -vE '\.invalid$' || true
+    | grep -vE '\.invalid$' \
+    `# Prefix of *.asm-lab.invalid hosts (regex stops at the '-' boundary):` \
+    | grep -vE '^(api|db|git)\.asm$' \
+    `# Prefix of *.invalid hosts truncated at non-word chars (hooks.slack.invalid, corp/portal.git):` \
+    | grep -vE '^(hooks\.slack|portal\.git)$' \
+    `# Local filenames/paths referenced in docs and HTML, not external hostnames:` \
+    | grep -vE '^(backup\.zip|config\.json|db\.sql|deployment\.md|git-config\.txt|git-head\.txt|php\.ini|phpinfo\.php|readme\.txt|security\.txt|swagger\.json|wp-login\.php)$' \
+    `# JS method / CSS selector fragments, not hostnames:` \
+    | grep -vE '^(JSON\.stringify|body\.login)$' \
+    || true
 )
 if [[ -n "$SUSPICIOUS_HOSTS" ]]; then
     echo "  FAIL  suspicious hostnames found:"
