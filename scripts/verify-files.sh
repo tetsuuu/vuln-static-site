@@ -37,6 +37,7 @@ check_file "sites/main/public/wp-login.php"
 check_file "sites/main/public/wp-admin/index.html"
 check_file "sites/main/public/wp-includes/js/jquery/jquery.js"
 check_file "sites/main/public/wp-content/plugins/vulnerable-demo-plugin/readme.txt"
+check_file "sites/main/public/files/index.html"
 
 if [[ $FAIL -ne 0 ]]; then
     echo "verify-files.sh: FAILED"
