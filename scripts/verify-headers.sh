@@ -49,6 +49,7 @@ check_headers_file() {
 echo "[main] _headers syntax check"
 check_headers_file "sites/main/public/_headers"
 check_headers_file "sites/staging/public/_headers"
+check_headers_file "sites/old/public/_headers"
 
 if [[ $FAIL -ne 0 ]]; then
     echo "verify-headers.sh: FAILED"
