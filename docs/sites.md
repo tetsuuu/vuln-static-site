@@ -64,3 +64,39 @@ API 公開シグナル特化。
 | ------------------- | ------------------------------------------------- |
 | OpenAPI 公開        | `/swagger.json`                                   |
 | CORS 設定ミス       | `/api/cors-demo` (Pages Functions, ACAO:* + creds)|
+
+## 新しいシグナルファイルを追加するときの規約
+
+シグナル追加時に **同時に更新が必要なファイル** をパターン別にまとめます。これを忘れるとサイレントに ASM 信号品質が劣化します (例: 検出されない、HTTP 400 で返る、verify がパスするのに実態は壊れている)。
+
+### 新しいログインフォーム / 管理画面を追加する場合
+
+フォームの `action` は `/disabled` を指してください。その上で、対象サブドメインに以下が揃っているか確認:
+
+1. `sites/<name>/public/_redirects` に `/disabled        /disabled/   308` ルール
+2. `sites/<name>/public/disabled/index.html` (本物の認証は行わない旨を伝える着地ページ)
+3. `scripts/verify-files.sh` の対応サイトブロックに `check_file "sites/<name>/public/disabled/index.html"`
+
+例: `main` と `admin` サブドメインは既にこの三点セットを揃えています。`staging`/`old`/`api` にフォームを追加する場合は同じ追加が必要です。
+
+### 新しい `.php` ファイルを追加する場合
+
+Cloudflare Pages はデフォルトで `.php` を `application/x-httpd-php` や `application/octet-stream` として返すため、ASM がレスポンスを HTML として解釈しないことがあります。`sites/<name>/public/_headers` に `Content-Type: text/html; charset=UTF-8` ブロックを追加してください。既存例: `/wp-login.php`, `/phpinfo.php`。
+
+### 拡張子のないファイルを追加する場合
+
+`.php` と同じ理由で `Content-Type: text/html; charset=UTF-8` を `_headers` で明示。既存例: `/server-status`。
+
+### 新しい認証情報 (credential) を含むファイルを追加する場合
+
+1. ファイルに `DUMMY` または `dummy` を含むマーカーコメントを必ず入れる
+2. `scripts/verify-content.sh` の `CRED_FILES=( ... )` 配列にパスを追加
+3. ホスト名 / メール / API キー風文字列は必ず `*.invalid` / `AKIAEXAMPLE000000000` 等の無効パターンに
+
+### 新しい外部 (本物ではない) ドメインを参照する場合
+
+`verify-content.sh` のホスト名スキャンが `.invalid` 以外をすべて FAIL させます。許可リスト (`example.*` / `w3.org` / `jquery.org` 等) は手動で広げる方針 — false positive が出たら個別に評価し、本当に安全 (コメント / ライセンス銘記 / 仕様参照) なら正規表現に追加。
+
+### security.txt の `Canonical` について
+
+`sites/main/public/security.txt` の `Canonical:` フィールドは `https://asm-lab.invalid/security.txt` を指しています。実運用では Canonical はサーブされている URL と一致するべき (RFC 9116) ですが、本ラボでは「ダミーコンテンツ内の参照は `*.invalid`」という規約を優先しています。ASM スキャナによってはこの不一致を追加シグナルとして拾うことがあり、それは設計上の意図です。実 URL に合わせたい場合は `Canonical:` の行のみを置き換えてください。
