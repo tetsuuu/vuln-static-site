@@ -48,14 +48,17 @@ CRED_FILES=(
     "sites/api/public/swagger.json"
     "sites/main/public/backup.zip"
 )
+SEC_FAIL=0
 for f in "${CRED_FILES[@]}"; do
     if [[ -f "$ROOT/$f" ]] && ! grep -qi "dummy" "$ROOT/$f"; then
         printf "  FAIL  %s missing DUMMY marker\n" "$f"
-        FAIL=1
+        SEC_FAIL=1
     fi
 done
-if [[ $FAIL -eq 0 ]]; then
+if [[ $SEC_FAIL -eq 0 ]]; then
     echo "  PASS  DUMMY markers"
+else
+    FAIL=1
 fi
 
 if [[ $FAIL -ne 0 ]]; then
