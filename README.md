@@ -13,3 +13,26 @@ ASM (Attack Surface Management) 製品の検出品質確認と外部公開資産
 
 このリポジトリの中身を **本物のサービスの公開ディレクトリに混入させない** こと。
 ファイル名・パスは「本物の脆弱なサーバ」風になっています。
+
+## 検証 (デプロイ前ローカルチェック)
+
+```bash
+bash scripts/verify.sh
+```
+
+3 つのチェックが走ります:
+
+- `verify-files.sh` — 各サイトに必要なダミーファイルが揃っているか
+- `verify-headers.sh` — `_headers` の構文が壊れていないか
+- `verify-content.sh` — 実在ドメイン / 実在 AWS キー形式 / 認証情報の不在マーカー欠落がないか
+
+すべて `OK` なら Cloudflare Pages にデプロイ可能です。
+
+## デプロイ
+
+`docs/deployment.md` を参照。
+5 つの Cloudflare Pages プロジェクトを作って、それぞれ `sites/<name>/public` を build output directory に設定します。
+
+## 何をどう検出させたいか
+
+各サブドメインに置いたシグナルの一覧は `docs/sites.md` を参照。
