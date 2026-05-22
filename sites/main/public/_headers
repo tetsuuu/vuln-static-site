@@ -1,0 +1,32 @@
+# DUMMY FOR ASM LAB - intentionally weak headers
+# 注意: Cloudflare 側で一部ヘッダーが上書きされる/付与される可能性があります。
+# 詳細は docs/deployment.md 参照。
+
+/*
+  X-Powered-By: PHP/7.2.0
+  Server: Apache/2.4.49 (Unix) OpenSSL/1.0.2k-fips PHP/7.2.0
+  X-Generator: WordPress 5.7
+  X-AspNet-Version: 4.0.30319
+
+/admin/*
+  X-Robots-Tag: noindex
+  X-Powered-By: PHP/7.2.0
+
+# .php ファイルは Pages のデフォルトだと application/octet-stream 等で返るため、
+# ASM が「PHP ログイン応答」と認識できるよう Content-Type を明示する。
+/wp-login.php
+  Content-Type: text/html; charset=UTF-8
+  X-Powered-By: PHP/7.2.0
+  X-Generator: WordPress 5.7
+
+/phpinfo.php
+  Content-Type: text/html; charset=UTF-8
+  X-Powered-By: PHP/7.2.0
+
+/wp-admin/*
+  X-Powered-By: PHP/7.2.0
+  X-Generator: WordPress 5.7
+
+/files/*
+  X-Powered-By: PHP/7.2.0
+  Server: Apache/2.4.49 (Unix)
