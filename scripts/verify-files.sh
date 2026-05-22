@@ -53,6 +53,7 @@ echo "[admin] sanity check"
 check_file "sites/admin/public/index.html"
 check_file "sites/admin/public/login/index.html"
 check_file "sites/admin/public/_headers"
+check_file "sites/admin/public/disabled/index.html"
 
 echo "[api] sanity check"
 check_file "sites/api/public/index.html"

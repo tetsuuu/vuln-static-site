@@ -1,0 +1,3 @@
+# DUMMY FOR ASM LAB
+# Redirect dummy login submissions to a static "disabled" page.
+/disabled        /disabled/   308
